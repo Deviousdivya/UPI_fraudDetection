@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------------------------
+   Design tokens. Deep navy surfaces, one mint accent (safe / primary action) and two signal
+   colours that are only ever used for risk: amber (look twice) and coral (fraud).
+   --------------------------------------------------------------------------------------------- */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Sora", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --color-ink-950: #060912;
+  --color-ink-900: #0a0f1d;
+  --color-ink-850: #0d1426;
+  --color-ink-800: #111a30;
+  --color-ink-700: #1a2542;
+  --color-ink-600: #2a3760;
+
+  --color-mist: #c4cde3;
+  --color-mute: #8b96b3;
+
+  --color-mint-300: #8af3d6;
+  --color-mint-400: #3fe0b5;
+  --color-mint-500: #19c79a;
+  --color-mint-600: #10a07b;
+
+  --color-azure-400: #5b9dff;
+  --color-amber-400: #ffbe55;
+  --color-coral-400: #ff6b7a;
+  --color-coral-500: #f5445a;
+
+  --shadow-glow: 0 0 0 1px rgba(63, 224, 181, 0.25), 0 20px 60px -20px rgba(63, 224, 181, 0.45);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 30px 60px -36px rgba(0, 0, 0, 0.8);
+}
+
+@layer base {
+  html { color-scheme: dark; scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--color-ink-950); color: #eef2fb; font-family: var(--font-sans); line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.1; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-mint-400); color: var(--color-ink-950); }
+  :focus-visible { outline: 2px solid var(--color-mint-400); outline-offset: 3px; border-radius: 8px; }
+  button { cursor: pointer; font: inherit; }
+  input, select { font: inherit; }
+  * { scrollbar-width: thin; scrollbar-color: #2a3760 transparent; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .card { @apply rounded-3xl border border-white/[0.08] bg-ink-850/80 shadow-card backdrop-blur; }
+  .eyebrow { @apply inline-flex items-center gap-2 rounded-full border border-mint-400/25 bg-mint-400/10 px-3.5 py-1.5 font-mono text-[11.5px] font-medium uppercase tracking-[0.14em] text-mint-300; }
+  .btn { @apply relative inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold no-underline transition duration-200 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply bg-mint-400 text-ink-950 hover:-translate-y-0.5 hover:bg-mint-300 active:translate-y-0 active:scale-[0.98]; box-shadow: 0 12px 34px -12px rgba(63, 224, 181, 0.7); }
+  .btn-ghost { @apply border border-white/15 bg-white/[0.03] text-white hover:-translate-y-0.5 hover:border-mint-400/60 hover:bg-white/[0.06]; }
+  .field { @apply w-full rounded-2xl border border-white/10 bg-ink-900 px-4 py-3 text-[15px] text-white outline-none transition placeholder:text-mute/70 focus:border-mint-400/70 focus:ring-4 focus:ring-mint-400/15; }
+  .label { @apply mb-1.5 block text-[13px] font-medium text-mist; }
+  .gradient-text { background: linear-gradient(100deg, #8af3d6 0%, #3fe0b5 40%, #5b9dff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+
+/* hero: a faint grid that fades out, and two soft glows */
+.hero-bg::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px; -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 20%, transparent 75%);
+}
+.glow { position: absolute; border-radius: 9999px; filter: blur(90px); pointer-events: none; }
+
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes scan { 0% { top: 6%; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: 92%; opacity: 0; } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(63, 224, 181, 0.5); } 100% { box-shadow: 0 0 0 14px rgba(63, 224, 181, 0); } }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.float { animation: float 7s ease-in-out infinite; }
+.scan-line { animation: scan 3.4s ease-in-out infinite; }
+.pulse-ring { animation: pulse-ring 2s ease-out infinite; }
+.skeleton { background: linear-gradient(100deg, #111a30 30%, #1a2542 50%, #111a30 70%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
