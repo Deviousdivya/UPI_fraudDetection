@@ -1,0 +1,13 @@
+# dependencies and build output
+node_modules/
+frontend/dist/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+# local files
+.env
+.env.*
+*.log
+.DS_Store
+*.tsbuildinfo
