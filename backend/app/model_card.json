@@ -1,0 +1,21 @@
+{
+  "name": "UPI fraud detection model",
+  "algorithm": "Random Forest (100 trees) on standardised features, fraud class weighted 10 to 1",
+  "dataset": {
+    "name": "PaySim online payments fraud dataset",
+    "note": "A synthetic dataset that simulates mobile-money transactions, so scores on it do not guarantee real-world performance.",
+    "total_rows": 6362620,
+    "fraud_rows": 8213,
+    "rows_used": 2684404,
+    "types_used": ["PAYMENT", "TRANSFER"],
+    "test_fraction": 0.25,
+    "test_rows": 671101,
+    "test_fraud_rows": 1047
+  },
+  "comparison": [
+    { "model": "Logistic regression", "caught": 826, "missed": 221, "false_alarms": 10, "note": "Linear baseline" },
+    { "model": "Decision tree (depth 5)", "caught": 1043, "missed": 4, "false_alarms": 32, "note": "Fast, but less reliable than the forest" },
+    { "model": "Random forest", "caught": 1046, "missed": 1, "false_alarms": 0, "note": "The model used by this website", "selected": true }
+  ],
+  "confusion_matrix": { "true_negative": 670054, "false_positive": 0, "false_negative": 1, "true_positive": 1046 }
+}

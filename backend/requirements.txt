@@ -1,0 +1,9 @@
+# Runtime. The pinned scikit-learn / numpy versions match the ones the saved model was trained and pickled with.
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+numpy==1.26.4
+scipy==1.11.4
+scikit-learn==1.2.2
+joblib==1.4.2
+tzdata==2024.2
