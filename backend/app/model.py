@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 import warnings
 
-import joblib
 import numpy as np
 
 from .features import FEATURE_LABELS, FEATURE_ORDER
@@ -16,6 +15,7 @@ warnings.filterwarnings("ignore", message="X does not have valid feature names")
 
 BASE = Path(__file__).resolve().parent
 MODEL_PATH = BASE.parent / "model" / "fraud_pipeline.pkl"
+PORTABLE_PATH = BASE.parent / "model" / "fraud_forest.npz"
 CARD_PATH = BASE / "model_card.json"
 
 # below this the model sees little reason to worry; between this and 0.5 (the model's own cut-off) a human should look
@@ -38,11 +38,58 @@ SIGNAL_TEXT = {
 }
 
 
+class PortableForest:
+    """The trained Random Forest and scaler, read from plain arrays so only NumPy is needed.
+
+    It reproduces scikit-learn's scoring exactly: the inputs are scaled, cast to float32, walked down every tree
+    (left when value <= threshold) and the trees' class probabilities are averaged. model/export_portable.py writes the file
+    from the original pickle, and a test checks the two agree.
+    """
+
+    def __init__(self, path: Path = PORTABLE_PATH):
+        z = np.load(path)
+        self.mean, self.scale, self.classes_ = z["mean"], z["scale"], z["classes"]
+        self.feature_importances_ = z["importances"]
+        self._left, self._right, self._feature = z["left"], z["right"], z["feature"]
+        self._threshold, self._proba = z["threshold"], z["proba"]
+        sizes = z["sizes"]
+        self._offsets = np.concatenate([[0], np.cumsum(sizes)[:-1]]).astype(np.int64)
+        self.n_trees = len(sizes)
+
+    def transform(self, x: np.ndarray) -> np.ndarray:
+        return (np.asarray(x, dtype=float) - self.mean) / self.scale
+
+    def predict_proba(self, x: np.ndarray) -> np.ndarray:
+        z = self.transform(x).astype(np.float32)
+        total = np.zeros((len(z), len(self.classes_)))
+        for row, v in enumerate(z):
+            for off in self._offsets:
+                node = 0
+                while self._left[off + node] != -1:
+                    node = self._left[off + node] if v[self._feature[off + node]] <= self._threshold[off + node] else self._right[off + node]
+                total[row] += self._proba[off + node]
+        return total / self.n_trees
+
+    def predict(self, x: np.ndarray) -> np.ndarray:
+        return self.classes_[np.argmax(self.predict_proba(x), axis=1)]
+
+
 class FraudModel:
-    def __init__(self, path: Path = MODEL_PATH):
-        self.pipeline = joblib.load(path)
-        self.scaler = self.pipeline.named_steps["scaler"]
-        self.forest = self.pipeline.named_steps["model"]
+    def __init__(self, path: Path = MODEL_PATH, portable: bool | None = None):
+        # Use the NumPy-only copy when it exists (serverless hosts, any Python); otherwise fall back to the original pickle.
+        if portable is None:
+            portable = PORTABLE_PATH.exists() and path == MODEL_PATH
+        if portable:
+            self.forest = PortableForest()
+            self.scaler = self.pipeline = self.forest
+            self.n_trees = self.forest.n_trees
+        else:
+            import joblib
+
+            self.pipeline = joblib.load(path)
+            self.scaler = self.pipeline.named_steps["scaler"]
+            self.forest = self.pipeline.named_steps["model"]
+            self.n_trees = len(self.forest.estimators_)
         self.importances = np.asarray(self.forest.feature_importances_, dtype=float)
         self.card = json.loads(CARD_PATH.read_text(encoding="utf-8"))
 
@@ -76,4 +123,4 @@ class FraudModel:
             key=lambda d: d["importance"],
             reverse=True,
         )
-        return {**self.card, "feature_importance": importance, "n_features": len(FEATURE_ORDER), "n_trees": len(self.forest.estimators_)}
+        return {**self.card, "feature_importance": importance, "n_features": len(FEATURE_ORDER), "n_trees": self.n_trees}

@@ -1,0 +1,6 @@
+# Runtime for the Vercel deployment. The model is read from backend/model/fraud_forest.npz,
+# so scikit-learn is not needed here (backend/requirements.txt keeps it for local use and Docker).
+fastapi==0.115.6
+pydantic==2.10.4
+numpy==1.26.4
+tzdata==2024.2

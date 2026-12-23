@@ -1,0 +1,4 @@
+notebook/
+docs/
+backend/tests/
+backend/model/fraud_pipeline.pkl

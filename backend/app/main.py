@@ -17,6 +17,13 @@ from .schemas import PredictionOut, TransactionIn
 state: dict[str, FraudModel] = {}
 
 
+def get_model() -> FraudModel:
+    """The shared model. Serverless hosts may skip the startup hook, so load on first use if needed."""
+    if "model" not in state:
+        state["model"] = FraudModel()
+    return state["model"]
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     state["model"] = FraudModel()  # loaded once, reused by every request
@@ -74,12 +81,12 @@ def health():
 @app.get("/api/model", tags=["model"])
 def model_info():
     """Facts about the model and the data it was trained on, for the Insights page."""
-    return state["model"].info()
+    return get_model().info()
 
 
 @app.post("/api/predict", response_model=PredictionOut, tags=["prediction"])
 def predict(tx: TransactionIn):
-    model = state["model"]
+    model = get_model()
     x, values = build_features(tx)
     hits = rules.evaluate(values)
     pred, probability = model.predict(x)
