@@ -2,12 +2,26 @@
   "buildCommand": "cd frontend && npm ci --no-audit --no-fund && npm run build",
   "outputDirectory": "frontend/dist",
   "functions": {
-    "api/index.py": { "includeFiles": "backend/**" }
+    "api/index.py": {
+      "includeFiles": "backend/**"
+    }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index" },
-    { "source": "/docs", "destination": "/api/index" },
-    { "source": "/openapi.json", "destination": "/api/index" },
-    { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index?__p=api/$1"
+    },
+    {
+      "source": "/docs",
+      "destination": "/api/index?__p=docs"
+    },
+    {
+      "source": "/openapi.json",
+      "destination": "/api/index?__p=openapi.json"
+    },
+    {
+      "source": "/((?!api/|assets/).*)",
+      "destination": "/index.html"
+    }
   ]
 }

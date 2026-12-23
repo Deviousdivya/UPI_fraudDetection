@@ -13,11 +13,10 @@
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 
 <p>
-<a href="http://localhost:8000"><b>🌐 App: http://localhost:8000</b></a> ·
-<a href="http://localhost:8000/docs"><b>📘 API docs: http://localhost:8000/docs</b></a> ·
-<a href="http://localhost:5173"><b>⚡ Dev server: http://localhost:5173</b></a>
-<br/><sub>Local links work after you start the project. See <a href="#-getting-started">Getting started</a> below, or run <code>docker run -p 8000:8000 upi-guard</code>.</sub>
+<a href="https://upi-fraud-detection-seven-gold.vercel.app"><b>🌐 Live demo: upi-fraud-detection-seven-gold.vercel.app</b></a> ·
+<a href="https://upi-fraud-detection-seven-gold.vercel.app/docs"><b>📘 API docs</b></a>
 </p>
+
 
 <img src="docs/landing.png" alt="UPI Guard landing page" width="92%" />
 
@@ -155,8 +154,6 @@ UPI_fraudDetection/
 ---
 
 ## 🚀 Getting started
-
-> **Local links:** app <http://localhost:8000> · API docs <http://localhost:8000/docs> · dev server <http://localhost:5173>
 
 ### Prerequisites
 
