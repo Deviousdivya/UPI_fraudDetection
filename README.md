@@ -12,6 +12,13 @@
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 
+<p>
+<a href="http://localhost:8000"><b>🌐 App: http://localhost:8000</b></a> ·
+<a href="http://localhost:8000/docs"><b>📘 API docs: http://localhost:8000/docs</b></a> ·
+<a href="http://localhost:5173"><b>⚡ Dev server: http://localhost:5173</b></a>
+<br/><sub>Local links work after you start the project. See <a href="#-getting-started">Getting started</a> below, or run <code>docker run -p 8000:8000 upi-guard</code>.</sub>
+</p>
+
 <img src="docs/landing.png" alt="UPI Guard landing page" width="92%" />
 
 </div>
@@ -148,6 +155,8 @@ UPI_fraudDetection/
 ---
 
 ## 🚀 Getting started
+
+> **Local links:** app <http://localhost:8000> · API docs <http://localhost:8000/docs> · dev server <http://localhost:5173>
 
 ### Prerequisites
 
